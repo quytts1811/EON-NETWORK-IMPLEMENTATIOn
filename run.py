@@ -26,11 +26,16 @@ def make_solver(args):
     if args.method == "gnn":
         import torch  # chỉ cần khi dùng GNN
 
+        from eon.part12_gnn.fallback import with_fallback
         from eon.part12_gnn.solver import gnn_solver
         from eon.part12_gnn.storage import load_model
 
         torch.set_num_threads(1)  # như GA và NSGA-II, để so thời gian công bằng
-        return gnn_solver(load_model(args.model), args.budget, args.select, args.seed)
+        gnn = gnn_solver(load_model(args.model), args.budget, args.select, args.seed)
+        if not args.fallback:
+            return gnn
+        rescue = Nsga2Config(seed=args.seed, evaluation_budget=args.fallback, selection=args.select)
+        return with_fallback(gnn, evolution_solver(rescue), lambda slot: print(f"mốc {slot:2d} phải nhờ NSGA-II"))
     return evolution_solver(Nsga2Config(**common, selection=args.select, ejection_rate=args.ejection))
 
 
@@ -42,6 +47,8 @@ def main() -> None:
     parser.add_argument("--select", choices=["ideal", "lex"], default="ideal", help="cho nsga2 và gnn")
     parser.add_argument("--ejection", type=float, default=0.0, help="tỉ lệ Ejection Chain, vd 0.3")
     parser.add_argument("--model", help="file mô hình đã học, cho gnn, vd models/bvt_400_seed42.pt")
+    parser.add_argument("--fallback", type=int, default=0, metavar="NGÂN_SÁCH",
+                        help="cho gnn: mốc nào GNN không có lời giải hợp lệ thì gọi NSGA-II, vd 3000")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--budget", type=int, default=3000, help="số lần đánh giá mỗi mốc")
     parser.add_argument("--slots", type=int, default=12)

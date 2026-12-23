@@ -1,4 +1,5 @@
 import random
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,6 +14,7 @@ from eon.part07_search.context import SearchContext
 from eon.part07_search.mutate import mutate
 from eon.part07_search.repair import repair
 from eon.part12_gnn.cost import deviation_costs, per_link, link_loads, prices_at, total_cost
+from eon.part12_gnn.fallback import with_fallback
 from eon.part12_gnn.graph import build_graph
 from eon.part12_gnn.loss import policy_loss
 from eon.part12_gnn.model import RoutingGNN
@@ -145,3 +147,13 @@ def test_fibre_use_adds_up_links_that_share_a_fibre():
     one = links.capacity + torch.tensor([1.0, 0, 0, 0, 0])
     two = links.capacity + torch.tensor([1.0, 1.0, 0, 0, 0])
     assert links.fibre_use(two).max() >= links.fibre_use(one).max() > 0
+
+
+def test_fallback_is_called_only_when_the_fast_solver_fails():
+    good, bad = (SimpleNamespace(report=SimpleNamespace(feasible=f), runtime_s=1.0) for f in (True, False))
+    rescued, instance = [], SimpleNamespace(slot_index=7)
+    assert with_fallback(lambda i, p: good, None, rescued.append)(instance, None) is good
+    assert rescued == []
+    rescue = SimpleNamespace(report=good.report, runtime_s=5.0)
+    assert with_fallback(lambda i, p: bad, lambda i, p: rescue, rescued.append)(instance, None) is rescue
+    assert rescued == [7] and rescue.runtime_s == 6.0

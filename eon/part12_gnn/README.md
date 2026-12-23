@@ -23,6 +23,7 @@ GNN chỉ quyết định **demand đi đường nào**. Lightpath và khe phổ
 | [proposals.py](proposals.py) | Lấy lời giải từ xác suất |
 | [place.py](place.py) | Lightpath mới hết khe thì thử đường quang khác |
 | [solver.py](solver.py) | Cắm GNN vào chỗ của GA và NSGA-II |
+| [fallback.py](fallback.py) | Mốc nào GNN bí thì gọi NSGA-II |
 | [training.py](training.py), [storage.py](storage.py) | Vòng huấn luyện, lưu mô hình |
 
 ```
@@ -45,12 +46,12 @@ Sau 300 bước học
 
 ## Học và thi trên dữ liệu khác nhau
 
-GNN học trên 28 luồng request sinh bằng seed khác ([tools/make_training_streams.py](../../tools/make_training_streams.py)), chọn cấu hình trên các luồng 1030 trở đi, và chỉ được chấm trên luồng gốc của dataset. Nếu học ngay trên luồng gốc thì kết quả sẽ đẹp nhưng vô nghĩa.
+GNN học trên 28 luồng request sinh bằng seed khác ([tools/make_training_streams.py](../../tools/make_training_streams.py)), chọn cấu hình trên các luồng 1030 trở đi, và được chấm trên luồng gốc của dataset. Nếu học ngay trên luồng gốc thì kết quả sẽ đẹp nhưng vô nghĩa. Các giới hạn của phép so sánh ghi trong RESULTS.md.
 
 ```bash
 python -m tools.make_training_streams --generator <.../Data_Generation> --out runs/streams
 python train_gnn.py --data <.../Data_Generation/Output> --network bvt_400 --streams runs/streams/*.csv
-python run.py --data <.../Data_Generation/Output> --network bvt_400 --method gnn --model models/bvt_400_seed42.pt --budget 64
+python run.py --data <.../Data_Generation/Output> --network bvt_400 --method gnn --model models/bvt_400_seed42.pt --budget 64 --fallback 3000
 ```
 
 Kết quả so với GA và NSGA-II: [RESULTS.md](../../RESULTS.md)
