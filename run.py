@@ -23,6 +23,14 @@ def make_solver(args):
     common = dict(seed=args.seed, evaluation_budget=args.budget)
     if args.method == "ga":
         return evolution_solver(SearchConfig(**common))
+    if args.method == "gnn":
+        import torch  # chỉ cần khi dùng GNN
+
+        from eon.part12_gnn.solver import gnn_solver
+        from eon.part12_gnn.storage import load_model
+
+        torch.set_num_threads(1)  # như GA và NSGA-II, để so thời gian công bằng
+        return gnn_solver(load_model(args.model), args.budget, args.select, args.seed)
     return evolution_solver(Nsga2Config(**common, selection=args.select, ejection_rate=args.ejection))
 
 
@@ -30,14 +38,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--data", required=True, help="thư mục Data_Generation/Output")
     parser.add_argument("--network", choices=sorted(NETWORKS), default="bvt_400")
-    parser.add_argument("--method", choices=["ga", "nsga2"], default="nsga2")
-    parser.add_argument("--select", choices=["ideal", "lex"], default="ideal", help="chỉ cho nsga2")
+    parser.add_argument("--method", choices=["ga", "nsga2", "gnn"], default="nsga2")
+    parser.add_argument("--select", choices=["ideal", "lex"], default="ideal", help="cho nsga2 và gnn")
     parser.add_argument("--ejection", type=float, default=0.0, help="tỉ lệ Ejection Chain, vd 0.3")
+    parser.add_argument("--model", help="file mô hình đã học, cho gnn, vd models/bvt_400_seed42.pt")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--budget", type=int, default=3000, help="số lần đánh giá mỗi mốc")
     parser.add_argument("--slots", type=int, default=12)
     parser.add_argument("--out", help="ghi bảng từng mốc ra file CSV này")
     args = parser.parse_args()
+    if args.method == "gnn" and not args.model:
+        parser.error("--method gnn cần --model")
 
     def progress(o):
         r = o.report

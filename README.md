@@ -19,6 +19,9 @@ Repo này chia mô hình thành các phần nhỏ, đánh số theo thứ tự �
 | [9. NSGA-II](eon/part09_nsga2/README.md) | Tối ưu ba mục tiêu, và Ejection Chain |
 | [10. Chạy 12 mốc](eon/part10_rolling/README.md) | Mốc sau nối tiếp mốc trước thế nào? |
 | [11. Mô phỏng](eon/part11_simulation/README.md) | Bao nhiêu lưu lượng bị chặn? |
+| [12. GNN](eon/part12_gnn/README.md) | Học cách định tuyến thay vì tìm lại từ đầu |
+
+Kết quả so sánh GA, NSGA-II và GNN: [RESULTS.md](RESULTS.md)
 
 Chỉ có 15 phút? Đọc README của phần 2, 3, 4 rồi mở [examples/toy.py](examples/toy.py).
 
@@ -29,7 +32,7 @@ CSV ──5──> topology + request ──6──> đề bài của mốc n
                                         │
               z0 từ mốc n-1 ──10──>     │
                                         ▼
-                       GA (8) / NSGA-II (9)   dùng chung phép sinh con (7)
+                       GA (8) / NSGA-II (9) / GNN (12)
                                         │  lời giải thử
                                         ▼
                        decoder (3) ──> validator (4) ──> phiếu điểm (1)
@@ -49,11 +52,13 @@ python -m examples.ex03_assignment
 python -m examples.ex04_constraints
 python -m examples.ex08_ga_vs_nsga2
 python -m examples.ex09_ejection_chain
+python -m examples.ex12_gnn          # cần torch
 python -m pytest -q
 
 # Chạy thật, cần thư mục Data_Generation/Output của DataGeneration-for-3-layer
 python run.py --data <.../Data_Generation/Output> --network bvt_400 --method nsga2 --seed 42
 python run.py --data <.../Data_Generation/Output> --network bvt_400 --method ga    --seed 42
+python run.py --data <.../Data_Generation/Output> --network bvt_400 --method gnn   --model models/bvt_400_seed42.pt --budget 64
 ```
 
 Bốn mạng: `bvt_400`, `bvt_200` (mỗi lightpath tự chọn 100 đến 400G), `eon_400`, `eon_200` (luôn 100G). Số cuối là số khe phổ mỗi sợi.

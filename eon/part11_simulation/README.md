@@ -16,4 +16,4 @@ blocking = 1 - (Gbps×giờ chở được) / (Gbps×giờ người dùng muốn
 
 Vì sao ít lightpath hơn lại có thể tệ hơn: cấu hình vừa khít không còn chỗ cho request đến giữa hai mốc.
 
-Về lại [trang đầu](../../README.md)
+Tiếp theo: [phần 12, GNN](../part12_gnn/README.md)
